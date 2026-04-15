@@ -1,6 +1,0 @@
-{
-  "/api/documents/route": "app/api/documents/route.js",
-  "/api/upload/route": "app/api/upload/route.js",
-  "/api/analyze/route": "app/api/analyze/route.js",
-  "/page": "app/page.js"
-}

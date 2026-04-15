@@ -358,9 +358,12 @@ Analysis complete. You can now explore the interactive Knowledge Graph to visual
         }
     };
 
-    // Helper for safe markdown
+    // Helper for safe markdown — DOMPurify needs a browser DOM (not available during SSR)
     const renderMarkdown = (text) => {
-        const html = DOMPurify.sanitize(marked.parse(text));
+        const rawHtml = marked.parse(text);
+        const html = typeof window !== 'undefined' && typeof DOMPurify.sanitize === 'function'
+            ? DOMPurify.sanitize(rawHtml)
+            : rawHtml;
         return { __html: html };
     };
 
@@ -553,7 +556,14 @@ Analysis complete. You can now explore the interactive Knowledge Graph to visual
                                         ? 'bg-primary text-primary-foreground rounded-br-sm'
                                         : 'bg-secondary text-secondary-foreground rounded-bl-sm border border-border'
                                         }`}>
-                                        <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                                        {msg.role === 'assistant' ? (
+                                            <div
+                                                className="text-sm leading-relaxed prose prose-invert prose-sm max-w-none prose-p:my-1 prose-li:my-0.5 prose-code:text-primary prose-code:bg-primary/10 prose-code:px-1 prose-code:rounded"
+                                                dangerouslySetInnerHTML={renderMarkdown(msg.content || '&nbsp;')}
+                                            />
+                                        ) : (
+                                            <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                                        )}
                                     </div>
                                 </div>
                             ))}
@@ -580,29 +590,29 @@ Analysis complete. You can now explore the interactive Knowledge Graph to visual
 
                     {/* Help View */}
                     <div className={`absolute inset-0 p-8 overflow-y-auto transition-opacity duration-300 ${activeTab === 'help' ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}`}>
-                        <div className="max-w-3xl mx-auto prose prose-invert prose-headings:text-foreground prose-p:text-muted-foreground prose-strong:text-foreground prose-li:text-muted-foreground">
-                            <h1>Research Agent Help Guide</h1>
+                        <div className="max-w-3xl mx-auto prose prose-invert prose-headings:text-foreground prose-p:text-muted-foreground prose-strong:text-foreground prose-li:text-muted-foreground prose-code:text-primary prose-code:bg-primary/10 prose-code:px-1 prose-code:rounded">
+                            <h1>Research Agent — Help Guide</h1>
 
-                            <p className="lead">
-                                A modern, full-stack AI research agent that allows you to upload documents (PDF/TXT),
-                                analyze them using local LLMs, view relationship graphs, and chat with your documents.
+                            <p>
+                                A privacy-first AI research assistant. Upload documents, analyze them with a local LLM,
+                                explore a 3D knowledge graph, and chat with your documents — all running on your machine via Ollama.
                             </p>
 
                             <hr className="my-6 border-border" />
 
-                            <h2>🚀 Getting Started</h2>
+                            <h2>🚀 Quick Start</h2>
 
                             <h3>Prerequisites</h3>
                             <ul>
-                                <li><strong>Ollama</strong> installed and running (<code>ollama serve</code>)</li>
-                                <li>Model pulled: <code>ollama pull gemma3:4b</code></li>
+                                <li><strong>Ollama</strong> running locally — <code>ollama serve</code></li>
+                                <li>Default model pulled — <code>ollama pull gemma3:4b</code></li>
                             </ul>
 
-                            <h3>Key Features</h3>
+                            <h3>Configuration</h3>
+                            <p>Edit <code>.env.local</code> in the project root to switch models or change the Ollama URL — no code changes needed. Restart the dev server after saving.</p>
                             <ul>
-                                <li><strong>Document Ingestion:</strong> Drag & Drop interface for PDF and TXT files.</li>
-                                <li><strong>Privacy-First:</strong> All processing happens locally on your machine via Ollama.</li>
-                                <li><strong>Knowledge Graph:</strong> Interactive 3D visualization of concepts relationships (Rotate, Zoom, Pan).</li>
+                                <li><code>OLLAMA_BASE_URL</code> — default: <code>http://127.0.0.1:11434</code></li>
+                                <li><code>OLLAMA_MODEL</code> — default: <code>gemma3:4b</code></li>
                             </ul>
 
                             <hr className="my-6 border-border" />
@@ -610,25 +620,44 @@ Analysis complete. You can now explore the interactive Knowledge Graph to visual
                             <h2>📖 How to Use</h2>
 
                             <h3>1. Upload Documents</h3>
-                            <p>Drag and drop <strong>PDF</strong> or <strong>TXT</strong> files into the sidebar, or click "Import". Files are saved locally to the <code>sample_docs/</code> folder.</p>
+                            <p>Drag and drop <strong>PDF</strong> or <strong>TXT</strong> files into the sidebar, or click <strong>"Import"</strong>. Files are saved to <code>sample_docs/</code> and persist between page reloads.</p>
 
                             <h3>2. Analyze</h3>
-                            <p>Click <strong>Start Analysis</strong> to generate a summary report and knowledge graph. The AI extracts key themes and builds connections between documents.</p>
+                            <p>Click <strong>"Start Analysis"</strong>. The AI will summarize each document, extract 3–5 key topics, build the <strong>Knowledge Graph</strong>, and generate a combined <strong>Research Report</strong>. Already-analyzed documents are cached.</p>
 
-                            <h3>3. Q&A Chat (RAG)</h3>
-                            <p>Ask natural-language questions about your documents in the Chat tab.</p>
+                            <h3>3. Knowledge Graph</h3>
+                            <p>Explore a 3D interactive graph of document→concept relationships:</p>
                             <ul>
-                                <li><strong>Select Documents:</strong> Click on documents in the sidebar to highlight them (blue border). The AI will focus its answer on these specific files.</li>
-                                <li><strong>Global Context:</strong> If no documents are selected, the AI will try to use context from all files.</li>
+                                <li>🔵 <strong>Blue nodes</strong> = Documents &nbsp;·&nbsp; 🔴 <strong>Red nodes</strong> = Concepts</li>
+                                <li>Left-drag to rotate &nbsp;·&nbsp; Right-drag to pan &nbsp;·&nbsp; Scroll to zoom</li>
+                            </ul>
+
+                            <h3>4. Q&amp;A Chat (RAG)</h3>
+                            <p>Ask natural-language questions about your documents:</p>
+                            <ul>
+                                <li><strong>Focus on specific docs</strong> — click sidebar items (blue highlight) to limit AI context to those files.</li>
+                                <li><strong>Global context</strong> — nothing selected means all documents are used.</li>
+                                <li>Responses stream in real-time with full <strong>Markdown</strong> formatting.</li>
                             </ul>
 
                             <hr className="my-6 border-border" />
 
-                            <h3>🛠️ Troubleshooting</h3>
+                            <h2>⚙️ Switching Models</h2>
+                            <p>Any model available in Ollama works. Pull it, set it in <code>.env.local</code>, and restart:</p>
                             <ul>
-                                <li><strong>"Error communicating with AI agent":</strong> Ensure <code>ollama serve</code> is running.</li>
-                                <li><strong>Model not found:</strong> Check that you have <code>gemma3:4b</code> installed or update the model name in the code.</li>
-                                <li><strong>Upload failed:</strong> Check server logs for permission issues with <code>sample_docs/</code> folder.</li>
+                                <li><code>ollama pull llama3.2:3b</code></li>
+                                <li>In <code>.env.local</code>: <code>OLLAMA_MODEL=llama3.2:3b</code></li>
+                            </ul>
+
+                            <hr className="my-6 border-border" />
+
+                            <h2>🛠️ Troubleshooting</h2>
+                            <ul>
+                                <li><strong>"Error communicating with AI agent"</strong> — Ensure <code>ollama serve</code> is running.</li>
+                                <li><strong>Model not found</strong> — Run <code>ollama pull gemma3:4b</code> or check <code>OLLAMA_MODEL</code> in <code>.env.local</code>.</li>
+                                <li><strong>Upload failed</strong> — Check write permissions on <code>sample_docs/</code>.</li>
+                                <li><strong>PDF shows no text</strong> — PDF may be image-only (scanned). OCR via Tesseract is experimental.</li>
+                                <li><strong>Slow analysis</strong> — Normal for local inference. Try a smaller model.</li>
                             </ul>
                         </div>
                     </div>

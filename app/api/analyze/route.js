@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { Ollama } from 'ollama';
 
-const ollama = new Ollama({ host: 'http://127.0.0.1:11434' });
+const ollama = new Ollama({ host: process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434' });
+const DEFAULT_MODEL = process.env.OLLAMA_MODEL || 'gemma3:4b';
 
 export async function POST(req) {
     try {
@@ -25,7 +26,7 @@ export async function POST(req) {
         `;
 
         const response = await ollama.chat({
-            model: model || 'gemma3:4b',
+            model: model || DEFAULT_MODEL,
             messages: [{ role: 'user', content: prompt }],
             stream: false,
         });

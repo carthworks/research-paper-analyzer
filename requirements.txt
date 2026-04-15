@@ -1,3 +1,14 @@
-langgraph
-langchain-ollama
-ipython
+# Core agent dependencies
+langgraph>=0.2.0
+langchain-ollama>=0.1.0
+langchain-core>=0.2.0
+
+# PDF support for server-side extraction in main.py
+pymupdf>=1.24.0
+
+# API server (for future FastAPI exposure of the LangGraph pipeline)
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+
+# Dev / notebook
+ipython>=8.0.0

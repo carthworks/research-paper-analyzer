@@ -1,0 +1,2 @@
+# This file ensures the sample_docs/ folder is tracked by git.
+# Uploaded user documents are gitignored — only this placeholder is committed.
