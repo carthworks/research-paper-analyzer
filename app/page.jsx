@@ -358,9 +358,13 @@ Analysis complete. You can now explore the interactive Knowledge Graph to visual
         }
     };
 
-    // Helper for safe markdown — DOMPurify needs a browser DOM (not available during SSR)
+    // Helper for safe markdown
+    // marked v16 breaking change: parse() is async by default → returns Promise<string>.
+    // Pass { async: false } to get a synchronous string back.
+    // DOMPurify needs a browser DOM — not available during SSR.
     const renderMarkdown = (text) => {
-        const rawHtml = marked.parse(text);
+        const safeText = typeof text === 'string' ? text : '';
+        const rawHtml = marked.parse(safeText, { async: false });
         const html = typeof window !== 'undefined' && typeof DOMPurify.sanitize === 'function'
             ? DOMPurify.sanitize(rawHtml)
             : rawHtml;
