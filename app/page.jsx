@@ -8,7 +8,7 @@ import DOMPurify from 'dompurify';
 import { useDropzone } from 'react-dropzone';
 import { Toaster, toast } from 'react-hot-toast';
 // import { ForceGraph2D } from 'react-force-graph'; <--- CAUSES AFRAME ERROR
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
+import * as pdfjsLib from 'pdfjs-dist';
 
 // Dynamically import ForceGraph with NO SSR to avoid "AFRAME is not defined" error
 const ForceGraph3D = dynamic(() => import('react-force-graph-3d'), {
@@ -16,8 +16,13 @@ const ForceGraph3D = dynamic(() => import('react-force-graph-3d'), {
     loading: () => <div className="text-muted-foreground flex items-center justify-center h-full">Loading 3D Graph...</div>
 });
 
-// Worker setup for PDF.js - version 3.4.120
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js`;
+// Worker setup for PDF.js v4 — use bundled worker, no CDN dependency
+if (typeof window !== 'undefined') {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+        'pdfjs-dist/build/pdf.worker.min.mjs',
+        import.meta.url
+    ).toString();
+}
 
 export default function Home() {
     const [documents, setDocuments] = useState([]);

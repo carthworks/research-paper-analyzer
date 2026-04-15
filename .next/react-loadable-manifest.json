@@ -1,1 +1,14 @@
-{}
+{
+  "app\\page.jsx -> react-force-graph-3d": {
+    "id": "app\\page.jsx -> react-force-graph-3d",
+    "files": [
+      "static/chunks/_app-pages-browser_node_modules_react-force-graph-3d_dist_react-force-graph-3d_mjs.js"
+    ]
+  },
+  "node_modules\\next\\dist\\client\\dev\\hot-reloader\\app\\use-websocket.js -> @vercel/turbopack-ecmascript-runtime/browser/dev/hmr-client/hmr-client.ts": {
+    "id": "node_modules\\next\\dist\\client\\dev\\hot-reloader\\app\\use-websocket.js -> @vercel/turbopack-ecmascript-runtime/browser/dev/hmr-client/hmr-client.ts",
+    "files": [
+      "static/chunks/_app-pages-browser_node_modules_next_dist_client_dev_noop-turbopack-hmr_js.js"
+    ]
+  }
+}
